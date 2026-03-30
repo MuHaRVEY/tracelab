@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TraceLab Demo</title>
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        color-scheme: dark;
+        --bg: #0b1020;
+        --panel: rgba(255,255,255,0.06);
+        --border: rgba(255,255,255,0.1);
+        --text: #ecf0ff;
+        --muted: #a5b1d8;
+        --accent: #7c9cff;
+        --success: #7ee787;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top left, rgba(124,156,255,0.22), transparent 35%),
+          radial-gradient(circle at top right, rgba(126,231,135,0.16), transparent 28%),
+          var(--bg);
+        color: var(--text);
+      }
+      main {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 40px 20px 80px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 4vw, 3.6rem);
+      }
+      p {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .hero, .grid > section {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 20px 70px rgba(0,0,0,0.25);
+      }
+      .hero {
+        padding: 28px;
+        margin-bottom: 22px;
+      }
+      .hero-grid, .grid {
+        display: grid;
+        gap: 18px;
+      }
+      .hero-grid {
+        grid-template-columns: 1.5fr 1fr;
+        align-items: center;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      section { padding: 22px; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .stat {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+      .stat strong {
+        display: block;
+        font-size: 1.5rem;
+        margin-top: 4px;
+      }
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      button, select, textarea, input {
+        font: inherit;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.05);
+        color: var(--text);
+      }
+      button {
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: transform .15s ease, border-color .15s ease;
+      }
+      button:hover { transform: translateY(-1px); border-color: rgba(124,156,255,0.55); }
+      button.primary { background: linear-gradient(180deg, rgba(124,156,255,0.95), rgba(90,113,255,0.82)); }
+      button.good { background: rgba(126,231,135,0.18); border-color: rgba(126,231,135,0.35); }
+      label { display: grid; gap: 8px; margin: 12px 0; }
+      textarea, input, select { padding: 12px 14px; width: 100%; }
+      textarea { min-height: 110px; resize: vertical; }
+      .surface {
+        display: grid;
+        place-items: center;
+        min-height: 220px;
+        border: 1px dashed rgba(124,156,255,0.35);
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(124,156,255,0.08), rgba(255,255,255,0.02));
+        user-select: none;
+      }
+      .surface .target {
+        width: 160px;
+        height: 160px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        font-weight: 700;
+        background: rgba(124,156,255,0.2);
+        border: 1px solid rgba(124,156,255,0.45);
+      }
+      #timeline {
+        max-height: 320px;
+        overflow: auto;
+        display: grid;
+        gap: 10px;
+      }
+      .event {
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+      .event small { color: var(--muted); }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        font-size: .9rem;
+        border-radius: 999px;
+        background: rgba(126,231,135,0.12);
+        border: 1px solid rgba(126,231,135,0.3);
+      }
+      @media (max-width: 900px) {
+        .hero-grid, .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="hero hero-grid">
+        <div>
+          <div class="badge">Zero-dependency browser interaction tracing</div>
+          <h1>TraceLab</h1>
+          <p>
+            Record clicks, pointer movement, scroll, key events, focus, input length, and custom task markers.
+            Designed for UX research, dataset creation, teaching demos, and fast experimental apps.
+          </p>
+          <div class="controls">
+            <button class="primary" id="startBtn">Start session</button>
+            <button id="stopBtn">Stop session</button>
+            <button id="jsonBtn">Export JSON</button>
+            <button id="csvBtn">Export CSV</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Status</span><strong id="status">idle</strong></div>
+          <div class="stat"><span>Events</span><strong id="eventCount">0</strong></div>
+          <div class="stat"><span>Session</span><strong id="sessionId">—</strong></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <section>
+          <h2>Task setup</h2>
+          <label>
+            Task name
+            <input id="taskInput" placeholder="pronunciation_baseline" value="reaction-demo" />
+          </label>
+          <label>
+            Labels
+            <input id="labelsInput" placeholder="pilot,desktop" value="demo,browser" />
+          </label>
+          <label>
+            Prompt / notes
+            <textarea id="notesBox" data-trace-id="notes-box" placeholder="Type a sentence here. Value length is tracked by default, actual text stays private."></textarea>
+          </label>
+          <div class="controls">
+            <button class="good" id="markPromptBtn">Mark: prompt_shown</button>
+            <button class="good" id="markCorrectBtn">Mark: success</button>
+            <button class="good" id="markRetryBtn">Mark: retry</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Motor / pointer sandbox</h2>
+          <p>Move the mouse, click the circle, scroll the page, and switch focus to generate a trace.</p>
+          <div class="surface" id="surface" data-trace-id="motor-surface">
+            <div class="target" id="targetBtn" data-trace-id="trace-target">Tap me</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Quick summary</h2>
+          <p id="summaryText">No session recorded yet.</p>
+          <pre id="summaryBox" style="white-space: pre-wrap; color: var(--muted);"></pre>
+        </section>
+
+        <section>
+          <h2>Event timeline</h2>
+          <div id="timeline"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="./demo.mjs"></script>
+  </body>
+</html>

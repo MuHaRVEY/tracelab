@@ -1,0 +1,38 @@
+{
+  "name": "tracelab",
+  "version": "0.1.0",
+  "description": "Zero-dependency browser interaction tracing for UX research, AI data collection, and rapid prototypes.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test",
+    "check": "npm run build && node --test",
+    "demo": "npm run build && node scripts/dev-server.mjs"
+  },
+  "keywords": [
+    "interaction-tracing",
+    "ux-research",
+    "event-logging",
+    "dataset",
+    "behavioral-data",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
